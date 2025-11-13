@@ -105,6 +105,27 @@ button:focus {
     box-shadow: 0 6px 18px rgba(16, 185, 129, 0.3);
 }
 
+/* header selects for bot controls */
+.controls-top select {
+    margin-left: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--btn-border);
+    background: var(--panel);
+    color: var(--btn-fg);
+    font-weight: 600;
+}
+
+/* bot move temporary highlight */
+.cell.bot-temp {
+    animation: botPulse 560ms ease-in-out both;
+}
+@keyframes botPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.0) inset; transform: translateY(0); }
+    40% { box-shadow: 0 0 0 8px rgba(16,185,129,0.12) inset; transform: translateY(-6px); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0) inset; transform: translateY(0); }
+}
+
 main {
     flex: 1;
     display: flex;
@@ -716,7 +737,7 @@ input[type="number"]:focus, input[type="text"]:focus {
     }
 
     .cell .piece {
-        font-size: clamp(32px, 6vw, 100px);
+        font-size: clamp(48px, 10vw, 150px);
     }
 }
 

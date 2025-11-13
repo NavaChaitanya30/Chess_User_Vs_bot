@@ -58,11 +58,24 @@
       setTimeout(()=>{
         try{
           const move = this.chooseMove(color);
-          if(move){ commitMove(move.from, move.to); }
+          if(move){
+            // animate bot move: add temporary highlight to from/to
+            const fromEl = DOM.board ? getCell(move.from) : null;
+            const toEl = DOM.board ? getCell(move.to) : null;
+            if(fromEl) fromEl.classList.add('bot-temp');
+            if(toEl) toEl.classList.add('bot-temp');
+            // short animation delay so user sees move
+            setTimeout(()=>{
+              try{ commitMove(move.from, move.to); }
+              catch(e){ console.error('Bot commit error', e); }
+              // cleanup temp classes (renderBoard will also reset classes)
+              if(fromEl) fromEl.classList.remove('bot-temp');
+              if(toEl) toEl.classList.remove('bot-temp');
+            }, 420);
+          }
         }catch(e){ console.error('Bot move error', e); }
-        // hide thinking
-        if(DOM.botOverlay) DOM.botOverlay.classList.add('hidden');
-        this.inputDisabled = false;
+        // hide thinking (kept after move delay)
+        setTimeout(()=>{ if(DOM.botOverlay) DOM.botOverlay.classList.add('hidden'); this.inputDisabled = false; }, 600);
       }, this.thinkDelay + Math.random()*300);
     },
     chooseMove: function(color){
@@ -587,6 +600,30 @@
     if(DOM.btnRedo) DOM.btnRedo.addEventListener('click', ()=>{ redo(); });
     if(DOM.themeToggle) DOM.themeToggle.addEventListener('click', ()=>{ isDarkMode = !isDarkMode; document.documentElement.classList.toggle('dark-ui', isDarkMode); if(DOM.themeToggle) DOM.themeToggle.classList.toggle('dark', isDarkMode); DOM.themeToggle.textContent = isDarkMode ? '🌙 Dark' : '☀️ Light'; });
     if(DOM.overlayPlayAgain) DOM.overlayPlayAgain.addEventListener('click', ()=>{ if(DOM.gameendOverlay) DOM.gameendOverlay.classList.add('hidden'); initBoard(); renderBoard(true); if(DOM.startOverlay) DOM.startOverlay.classList.remove('hidden'); stopTimer(); });
+
+    // Bot controls (selects) if present in header
+    DOM.botSide = document.getElementById('bot-side'); DOM.botLevel = document.getElementById('bot-level');
+    if(DOM.botSide){
+      // set initial value according to GameController
+      const cfg = GameController.playerType;
+      if(cfg.white==='bot' && cfg.black==='human') DOM.botSide.value = 'white';
+      else if(cfg.black==='bot' && cfg.white==='human') DOM.botSide.value = 'black';
+      else DOM.botSide.value = 'none';
+      DOM.botSide.addEventListener('change',(e)=>{
+        const v = e.target.value;
+        if(v==='none'){ GameController.playerType.white='human'; GameController.playerType.black='human'; showToast('Bot disabled','info'); }
+        else if(v==='black'){ GameController.playerType.black='bot'; GameController.playerType.white='human'; showToast('Bot will play Black','info'); }
+        else if(v==='white'){ GameController.playerType.white='bot'; GameController.playerType.black='human'; showToast('Bot will play White','info'); }
+        // if it's now bot's turn, trigger move
+        if(!gamePaused && !gameOver && GameController.playerType[currentTurn]==='bot'){ GameController.onTurnChanged(); }
+      });
+    }
+    if(DOM.botLevel){
+      DOM.botLevel.value = String(GameController.botLevel||2);
+      DOM.botLevel.addEventListener('change',(e)=>{
+        const lvl = parseInt(e.target.value)||2; GameController.botLevel = lvl; GameController.botDepth = lvl===3? 3 : (lvl===2? 2 : 1); showToast('Bot difficulty set to '+(lvl===1?'Easy':lvl===2?'Normal':'Hard'),'info');
+      });
+    }
   }
 
   /* =================== Init =================== */

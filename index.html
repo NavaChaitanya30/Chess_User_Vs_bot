@@ -20,6 +20,18 @@
       <button id="btn-pause" aria-label="Pause game">Pause</button>
       <button id="btn-restart" aria-label="Restart game">Restart</button>
       <button id="btn-theme" class="theme-toggle" aria-label="Toggle dark mode">☀️ Light</button>
+      <label for="bot-side" class="visually-hidden">Bot side</label>
+      <select id="bot-side" aria-label="Bot side">
+        <option value="none">Human vs Human</option>
+        <option value="black" selected>Bot: Black</option>
+        <option value="white">Bot: White</option>
+      </select>
+      <label for="bot-level" class="visually-hidden">Bot difficulty</label>
+      <select id="bot-level" aria-label="Bot difficulty">
+        <option value="1">Easy (random)</option>
+        <option value="2" selected>Normal (heuristic)</option>
+        <option value="3">Hard (minimax)</option>
+      </select>
     </div>
   </header>
 
